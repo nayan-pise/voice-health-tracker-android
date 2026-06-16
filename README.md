@@ -1,56 +1,72 @@
-# Welcome to your Expo app 👋
+# Voice Health Tracker (Android) 🎙️💧
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+![Voice Health Tracker Mockup](docs/hero_image.png)
 
-## Get started
+A modern, mobile-first AI health companion designed to help users understand their bodies, track daily metrics, and build better habits through the power of Voice AI. 
 
-1. Install dependencies
+Unlike traditional health apps that require manual data entry, **Voice Health Tracker** uses an intelligent AI agent to seamlessly extract multiple health intents from a single natural spoken sentence.
 
-   ```bash
-   npm install
-   ```
+## ✨ Core Features
 
-2. Start the app
+*   **🗣️ True Voice-to-Voice AI**: Simply hold the microphone and speak naturally (e.g., *"I drank a glass of water and slept for 8 hours"*). The app bypasses traditional transcription and sends raw audio directly to Gemini 1.5 Flash for native audio understanding.
+*   **🧠 Multi-Intent Extraction**: The AI agent simultaneously parses your sentence and extracts discrete data points for **Hydration**, **Sleep**, **Habits**, and **Nutrition**.
+*   **💬 Conversational Feedback**: The agent talks back to you in real-time, confirming what was logged in a friendly, supportive tone.
+*   **📊 Dynamic Dashboard**: A premium, dark-mode NativeWind dashboard that visually updates instantly—featuring a liquid-fill water tracker, animated habit rings, and calorie counters.
+*   **☁️ Cloud Syncing**: Real-time structured data logging powered by Supabase.
 
-   ```bash
-   npx expo start
-   ```
+## 🛠️ Technology Stack
 
-In the output, you'll find options to open the app in a
+*   **Framework**: [React Native](https://reactnative.dev/) / [Expo](https://expo.dev/)
+*   **Styling**: [NativeWind (TailwindCSS)](https://www.nativewind.dev/)
+*   **AI Engine**: [Google Gemini 1.5 Flash (Native Audio Processing)](https://ai.google.dev/)
+*   **Backend & DB**: [Supabase](https://supabase.com/)
+*   **Audio Processing**: `expo-audio` & `expo-speech`
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+## 🚀 Getting Started
 
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+### Prerequisites
+*   Node.js & npm
+*   Expo CLI (`npm install -g expo-cli`)
+*   A Gemini API Key
+*   A Supabase Project URL & Anon Key
 
-## Get a fresh project
+### Installation
 
-When you're ready, run:
+1.  **Clone the repository:**
+    ```bash
+    git clone https://github.com/nayan-pise/voice-health-tracker-android.git
+    cd voice-health-tracker-android
+    ```
 
-```bash
-npm run reset-project
-```
+2.  **Install dependencies:**
+    ```bash
+    npm install
+    ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+3.  **Environment Variables:**
+    Create a `.env` file in the root directory and add your credentials:
+    ```env
+    EXPO_PUBLIC_SUPABASE_URL=your_supabase_url
+    EXPO_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
+    EXPO_PUBLIC_GEMINI_API_KEY=your_gemini_api_key
+    ```
 
-### Other setup steps
+4.  **Run the app:**
+    ```bash
+    npx expo start -c
+    ```
+    *Press `a` to open in an Android Emulator, or scan the QR code with the Expo Go app on your physical device.*
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+## 💡 How to Use
 
-## Learn more
+1.  Press and **hold** the central microphone button.
+2.  Speak your health updates naturally. 
+    *Example: "Hey, I just drank 500ml of water and finished my morning meditation."*
+3.  Release the button. Wait ~1 second for the Android file lock to clear.
+4.  Watch the dashboard UI update instantly and listen to your AI companion's supportive response!
 
-To learn more about developing your project with Expo, look at the following resources:
+## 🤝 Contributing
+Contributions, issues, and feature requests are welcome!
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+## 📝 License
+This project is [MIT](https://choosealicense.com/licenses/mit/) licensed.
