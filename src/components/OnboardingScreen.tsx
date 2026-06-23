@@ -1,5 +1,5 @@
-import React from 'react';
-import { View, Text, Dimensions, TouchableOpacity } from 'react-native';
+import React, { useState } from 'react';
+import { View, Text, Dimensions, TouchableOpacity, TextInput } from 'react-native';
 import Animated, { useAnimatedStyle, interpolate, Extrapolation } from 'react-native-reanimated';
 
 const { width } = Dimensions.get('window');
@@ -9,10 +9,13 @@ type OnboardingScreenProps = {
   index: number;
   scrollX: Animated.SharedValue<number>;
   isLast: boolean;
-  onComplete: () => void;
+  onComplete: (name?: string, goal?: string) => void;
 }
 
 export default function OnboardingScreen({ item, index, scrollX, isLast, onComplete }: OnboardingScreenProps) {
+  const [name, setName] = useState('');
+  const [goal, setGoal] = useState('');
+
   const inputRange = [(index - 1) * width, index * width, (index + 1) * width];
 
   const animatedStyle = useAnimatedStyle(() => {
@@ -47,13 +50,29 @@ export default function OnboardingScreen({ item, index, scrollX, isLast, onCompl
         <Text className="text-gray-400 text-center text-lg leading-relaxed px-2">{item.description}</Text>
 
         {isLast && (
-          <TouchableOpacity 
-            onPress={onComplete}
-            activeOpacity={0.8}
-            className="mt-14 bg-cyanAccent px-12 py-4 rounded-full shadow-lg shadow-cyanAccent/40"
-          >
-            <Text className="text-obsidian font-bold text-lg tracking-wide uppercase">Get Started</Text>
-          </TouchableOpacity>
+          <View className="w-full mt-8">
+            <TextInput
+              className="bg-black/30 border border-white/5 text-white p-4 rounded-xl mb-4 text-base"
+              placeholder="What should Aurora call you?"
+              placeholderTextColor="#6B7280"
+              value={name}
+              onChangeText={setName}
+            />
+            <TextInput
+              className="bg-black/30 border border-white/5 text-white p-4 rounded-xl mb-8 text-base"
+              placeholder="What is your primary health goal?"
+              placeholderTextColor="#6B7280"
+              value={goal}
+              onChangeText={setGoal}
+            />
+            <TouchableOpacity 
+              onPress={() => onComplete(name, goal)}
+              activeOpacity={0.8}
+              className="bg-cyanAccent px-12 py-4 rounded-full shadow-lg shadow-cyanAccent/40 items-center"
+            >
+              <Text className="text-obsidian font-bold text-lg tracking-wide uppercase">Get Started</Text>
+            </TouchableOpacity>
+          </View>
         )}
       </Animated.View>
     </View>

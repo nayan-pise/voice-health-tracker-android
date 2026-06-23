@@ -6,6 +6,7 @@ import OnboardingScreen from '../components/OnboardingScreen';
 import Paginator from '../components/Paginator';
 import { useHealth } from '../context/HealthContext';
 import { router } from 'expo-router';
+import { supabase } from '../lib/supabase';
 
 const { width } = Dimensions.get('window');
 
@@ -27,7 +28,17 @@ export default function Onboarding() {
     },
   });
 
-  const handleComplete = () => {
+  const handleComplete = async (name?: string, goal?: string) => {
+    if (name || goal) {
+      // Save directly to Supabase Auth metadata! No SQL tables needed.
+      await supabase.auth.updateUser({
+        data: {
+          full_name: name,
+          health_goal: goal
+        }
+      });
+    }
+
     setHasCompletedOnboarding(true);
     router.replace('/');
   };

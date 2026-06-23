@@ -1,6 +1,7 @@
 import { Redirect } from 'expo-router';
-import { View, Text, Pressable } from 'react-native';
+import { View, Text, Pressable, ScrollView } from 'react-native';
 import { useHealth } from '../context/HealthContext';
+import { useAuth } from '../context/AuthContext';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Mic } from 'lucide-react-native';
 import Animated, { useAnimatedStyle, withRepeat, withTiming, withSequence, Easing, useSharedValue } from 'react-native-reanimated';
@@ -8,12 +9,24 @@ import { useEffect, useState } from 'react';
 import HealthScoreRing from '../components/HealthScoreRing';
 import WaterBottle from '../components/WaterBottle';
 import NutritionCard from '../components/NutritionCard';
+import SleepCard from '../components/SleepCard';
+import HabitsCard from '../components/HabitsCard';
+import DailyInsightCard from '../components/DailyInsightCard';
 import { useAudioRecorder, AudioModule, RecordingPresets } from 'expo-audio';
 import { processVoiceCommand } from '../services/AIService';
 import * as Speech from 'expo-speech';
 
 export default function Home() {
   const { hasCompletedOnboarding } = useHealth();
+  const { session, isInitialized } = useAuth();
+
+  if (!isInitialized) {
+    return null; // Don't redirect until auth is checked
+  }
+
+  if (!session) {
+    return <Redirect href="/auth" />;
+  }
 
   if (!hasCompletedOnboarding) {
     return <Redirect href="/onboarding" />;
@@ -21,33 +34,42 @@ export default function Home() {
 
   return (
     <SafeAreaView className="flex-1 bg-obsidian">
-      <View className="flex-1 px-6 py-4">
+      <ScrollView className="flex-1" contentContainerStyle={{ padding: 24, paddingBottom: 100 }}>
         <Text className="text-white text-3xl font-bold mb-6">Dashboard</Text>
         
-        <View className="flex-1 flex-row flex-wrap justify-between">
-          <View className="w-full mb-6 items-center">
-            <HealthScoreRing />
-          </View>
-          <View className="w-full flex-row justify-between items-end h-64">
-             <View className="items-center w-1/2">
-                <Text className="text-lavender mb-4 font-semibold text-lg">Hydration</Text>
-                <WaterBottle />
-             </View>
-             <View className="w-1/2 justify-end mb-4">
-                <NutritionCard />
-             </View>
-          </View>
+        <DailyInsightCard />
+
+        <View className="mb-6 items-center">
+          <HealthScoreRing />
+        </View>
+
+        <View className="flex-row justify-between items-stretch mb-4">
+           <View className="w-[48%] items-center">
+              <Text className="text-lavender mb-3 font-semibold text-lg">Hydration</Text>
+              <WaterBottle />
+           </View>
+           <View className="w-[48%] justify-end">
+              <SleepCard />
+           </View>
         </View>
         
-        <VoiceFAB />
-      </View>
+        <View className="mb-4">
+          <NutritionCard />
+        </View>
+        
+        <View className="mb-4">
+          <HabitsCard />
+        </View>
+      </ScrollView>
+
+      <VoiceFAB />
     </SafeAreaView>
   );
 }
 
 function VoiceFAB() {
   const pulseAnim = useSharedValue(1);
-  const { setWaterIntake, setSleepHours, setNutritionCalories, setHabitsList } = useHealth();
+  const { setWaterIntake, setSleepHours, setNutritionCalories, setHabitsList, setDailyInsight } = useHealth();
   const audioRecorder = useAudioRecorder(RecordingPresets.HIGH_QUALITY);
   const [isProcessing, setIsProcessing] = useState(false);
 
@@ -130,6 +152,7 @@ function VoiceFAB() {
         }
 
         if (parsedData.spoken_response) {
+          setDailyInsight(parsedData.spoken_response);
           Speech.speak(parsedData.spoken_response, {
             pitch: 1.05,
             rate: 0.95, // Slightly slower for a calmer companion feel

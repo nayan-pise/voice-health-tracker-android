@@ -1,6 +1,7 @@
 import React, { createContext, useState, useContext, useEffect } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { supabase } from '../lib/supabase';
+import { useAuth } from './AuthContext';
 
 export type Habit = {
   id: string;
@@ -15,17 +16,20 @@ interface HealthState {
   healthScore: number;
   nutritionCalories: number;
   hasCompletedOnboarding: boolean;
+  dailyInsight: string;
   setWaterIntake: React.Dispatch<React.SetStateAction<number>>;
   setSleepHours: React.Dispatch<React.SetStateAction<number>>;
   setHabitsList: React.Dispatch<React.SetStateAction<Habit[]>>;
   setHealthScore: React.Dispatch<React.SetStateAction<number>>;
   setNutritionCalories: React.Dispatch<React.SetStateAction<number>>;
   setHasCompletedOnboarding: React.Dispatch<React.SetStateAction<boolean>>;
+  setDailyInsight: React.Dispatch<React.SetStateAction<string>>;
 }
 
 const HealthContext = createContext<HealthState | undefined>(undefined);
 
 export function HealthProvider({ children }: { children: React.ReactNode }) {
+  const { user } = useAuth();
   const [deviceId, setDeviceId] = useState<string | null>(null);
   const [waterIntake, setWaterIntake] = useState(0);
   const [sleepHours, setSleepHours] = useState(0);
@@ -37,30 +41,27 @@ export function HealthProvider({ children }: { children: React.ReactNode }) {
   ]);
   const [healthScore, setHealthScore] = useState(0); // Score out of 100
   const [hasCompletedOnboarding, setHasCompletedOnboarding] = useState(false);
+  const [dailyInsight, setDailyInsight] = useState("Good morning! Ready to track your health today?");
   const [isLoaded, setIsLoaded] = useState(false);
 
-  // Initialize Device ID and Fetch initial data from Supabase
+  // Fetch initial data from Supabase using user.id
   useEffect(() => {
     const initialize = async () => {
-      let id = await AsyncStorage.getItem('device_id');
-      if (!id) {
-        // Generate a random device ID for this installation
-        id = Math.random().toString(36).substring(2, 15);
-        await AsyncStorage.setItem('device_id', id);
-        
-        // Insert a new row for this new device into Supabase
-        await supabase.from('health_metrics').insert([{ device_id: id }]);
-      }
-      setDeviceId(id);
+      if (!user) return; // Wait until user is authenticated
 
-      // Fetch existing data for this device from Supabase
+      setDeviceId(user.id);
+
+      // Fetch existing data for this user from Supabase
       const { data, error } = await supabase
         .from('health_metrics')
         .select('*')
-        .eq('device_id', id)
+        .eq('device_id', user.id)
         .single();
         
-      if (data) {
+      if (!data) {
+        // Insert a new row for this new user into Supabase
+        await supabase.from('health_metrics').insert([{ device_id: user.id }]);
+      } else {
         if (data.water_intake !== undefined) setWaterIntake(data.water_intake);
         if (data.sleep_hours !== undefined) setSleepHours(data.sleep_hours);
         if (data.nutrition_calories !== undefined) setNutritionCalories(data.nutrition_calories);
@@ -70,7 +71,7 @@ export function HealthProvider({ children }: { children: React.ReactNode }) {
     };
 
     initialize();
-  }, []);
+  }, [user]);
 
   // Sync data to Supabase whenever it changes
   useEffect(() => {
@@ -116,6 +117,8 @@ export function HealthProvider({ children }: { children: React.ReactNode }) {
         setHealthScore,
         hasCompletedOnboarding,
         setHasCompletedOnboarding,
+        dailyInsight,
+        setDailyInsight,
       }}
     >
       {children}

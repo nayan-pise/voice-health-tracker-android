@@ -52,6 +52,10 @@ export const processVoiceCommand = async (audioUri: string) => {
         encoding: FileSystem.EncodingType.Base64,
     });
 
+    const { data: { user } } = await supabase.auth.getUser();
+    const userName = user?.user_metadata?.full_name || 'the user';
+    const userGoal = user?.user_metadata?.health_goal || 'improve their general health';
+
     // 2. Call Gemini API for native audio parsing + structured intent extraction
     const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${GEMINI_API_KEY}`, {
       method: 'POST',
@@ -63,7 +67,8 @@ export const processVoiceCommand = async (audioUri: string) => {
           parts: [
             { 
               text: `You are Aurora, an intelligent, calm, and supportive personal health companion. 
-Listen to the user's voice command and extract the health metrics.
+You are talking to ${userName}. Their primary health goal is to: ${userGoal}.
+Listen to their voice command and extract the health metrics.
 
 You must return ONLY a raw JSON object containing two fields:
 1. "actions": an array of extracted action objects.
@@ -121,8 +126,8 @@ Example response:
 
 // Helper function to handle iterative database insertions
 async function logActionsToSupabase(actions: any[]) {
-  const deviceId = await AsyncStorage.getItem('device_id');
-  if (!deviceId || !Array.isArray(actions)) return;
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user || !Array.isArray(actions)) return;
 
   for (const action of actions) {
     let metric_type = '';
@@ -144,7 +149,7 @@ async function logActionsToSupabase(actions: any[]) {
 
     if (metric_type) {
       const { error } = await supabase.from('health_logs').insert([{
-        device_id: deviceId,
+        device_id: user.id,
         metric_type,
         value_numeric,
       }]);
